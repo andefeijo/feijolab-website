@@ -1,0 +1,44 @@
+name: Publish website
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 10 * * *" # every day, early morning in Chicago
+  workflow_dispatch: # the "Run workflow" button
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # If the sheet cannot be read this step fails and the current website stays up.
+      - run: python build.py --backup
+        env:
+          SHEET_URL: ${{ vars.SHEET_URL }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+      # Keeps a history of the content. The monthly date also stops GitHub from
+      # pausing the daily schedule, which it does after 60 days without a commit.
+      - name: Save a backup of the content
+        run: |
+          date +%Y-%m > content/backup/month.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/backup
+          git diff --cached --quiet || { git commit -m "Back up website content"; git pull --rebase; git push; }

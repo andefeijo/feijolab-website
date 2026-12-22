@@ -317,7 +317,7 @@ def page_team(d, s):
         groups.setdefault(p.get("Group") or "Members", []).append(p)
     for group in sorted(groups, key=lambda g: g == "Alumni"):
         if group == "Alumni":
-            people = "".join(f'<li><b>{esc(p["Name"])}</b>, {esc(p.get("Role", ""))}{", " + esc(p["Years"]) if p.get("Years") else ""}</li>' for p in groups[group])
+            people = "".join(f'<li><b>{esc(p["Name"])}</b>{"".join(", " + esc(p[c]) for c in ("Role", "Affiliation", "Years") if p.get(c))}</li>' for p in groups[group])
             out += f'<section class="band"><h2>Alumni</h2><ul class="alumni">{people}</ul></section>'
             continue
         cards = ""

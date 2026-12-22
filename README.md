@@ -19,7 +19,7 @@ The site updates every morning. To update it now: GitHub > Actions > Publish web
 2. In the repository, open Settings > Pages and set Source to **GitHub Actions**.
 3. Upload `content/lab-content.xlsx` to Google Drive and open it. Choose File > **Save as Google Sheets**.
 4. In the new sheet, choose Share > General access > Anyone with the link > Viewer. Give edit access only to lab members who should update the site.
-5. In the repository, open Settings > Secrets and variables > Actions > Variables. Add `SHEET_URL` with the sheet's address.
+5. Put the sheet's address after `SHEET_URL:` in `.github/workflows/publish.yml`.
 6. Open Actions > Publish website > Run workflow, and check the site at the address it shows.
 7. When you are happy with it, open Settings > Pages and enter `www.feijolab.com` as the custom domain. Then, where the domain is registered, point the `www` CNAME record to `YOUR-GITHUB-NAME.github.io`. The Google Site stays online until you change that record, and pointing it back undoes the move.
 

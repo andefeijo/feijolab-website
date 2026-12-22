@@ -27,7 +27,8 @@ jobs:
       # If the sheet cannot be read this step fails and the current website stays up.
       - run: python build.py --backup
         env:
-          SHEET_URL: ${{ vars.SHEET_URL }}
+          # The Google Sheet that holds the website's content (shared view-only).
+          SHEET_URL: https://docs.google.com/spreadsheets/d/1WqTzNpQtCRCRlDfSzUyWI7g0W6E7NFlu9Fx6SG14MjQ/edit
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

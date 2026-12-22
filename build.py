@@ -8,7 +8,7 @@ Content comes from the Google Sheet in the SHEET_URL setting if there is one,
 otherwise from content/lab-content.xlsx. Nobody should need to edit this file
 to update the site.
 """
-import csv, datetime, hashlib, html, io, json, os, re, shutil, sys, time, urllib.parse, urllib.request
+import csv, datetime, hashlib, html, io, json, os, re, shutil, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 from openpyxl import load_workbook
@@ -49,7 +49,12 @@ def open_workbook():
     google = re.search(r"/spreadsheets/d/([\w-]+)", url)
     if google:
         url = f"https://docs.google.com/spreadsheets/d/{google[1]}/export?format=xlsx"
-    data = fetch(url)
+    try:
+        data = fetch(url)
+    except urllib.error.HTTPError as error:
+        if error.code not in (401, 403, 404):
+            raise
+        data = b""
     if data[:2] != b"PK":
         sys.exit("Could not read the Google Sheet. In the sheet choose Share > General access > "
                  "Anyone with the link > Viewer, then run this again.")

@@ -124,7 +124,7 @@ def fill_from_doi(pub):
     volume, issue = work.get("volume", ""), work.get("issue", "")
     pages = work.get("page") or work.get("article-number") or ""
     found = {
-        "Title": re.sub(r"<[^>]+>|\s+", " ", (work.get("title") or [""])[0]).replace("  ", " ").strip(),
+        "Title": re.sub(r"<[^>]+>|\s+", " ", re.sub(r"</?i>", "*", (work.get("title") or [""])[0])).replace("  ", " ").strip(),
         "Authors": ", ".join(author(a) for a in work.get("author", [])),
         "Journal": html.unescape((work.get("container-title") or [""])[0]),
         "Year": str((date.get("date-parts") or [[""]])[0][0] or ""),
@@ -166,6 +166,22 @@ def rich(s):
         if line:
             out.append(f"<p>{inline(line)}</p>")
     return "".join(out)
+
+
+# Animals named in paper titles, shown in italics. For a genus that is not listed
+# here, write *Genus species* with asterisks in the sheet.
+GENERA = """Apodemus Artibeus Cabassous Carollia Centropomus Coendou Dasypus Didelphis Dipus Dryadonycteris
+Eptesicus Histiotus Leopardus Leptodactylus Lontra Macrophyllum Manis Marmosops Micronycteris Molossops Myotis
+Nasua Natalus Niviventer Nyctinomops Orientallactaga Speothos Sylvilagus Tolypeutes Trachops Trichechus Uroderma""".split()
+LATIN = re.compile(rf"\b(?:{'|'.join(GENERA)})\b(?: \([A-Z][a-z]+\)(?= [a-z]))?(?: [a-z]{{2,}}(?:us|is|a|um|i|er|os|ys|ae|ans|ens)\b)?")
+
+
+def title_text(title):
+    """A paper title with the animals' Latin names in italics."""
+    t = esc(title)
+    if "*" in t:
+        return re.sub(r"\*([^*]+)\*", r"<em>\1</em>", t)
+    return LATIN.sub(lambda m: f"<em>{m[0]}</em>", t)
 
 
 def pairs(cell):
@@ -271,7 +287,7 @@ def publication(p, names):
     for name in names:
         who = re.sub(rf"(?<!\w){re.escape(esc(name))}(?!\w)", f"<b>{esc(name)}</b>", who)
     url = safe_url(p.get("Link", "")) or (f'https://doi.org/{p["DOI"]}' if p["DOI"] else "")
-    title = f'<a href="{esc(url)}">{esc(p["Title"])}</a>' if url else esc(p["Title"])
+    title = f'<a href="{esc(url)}">{title_text(p["Title"])}</a>' if url else title_text(p["Title"])
     where = f'<i>{esc(p["Journal"])}</i>' + (f', {esc(p["Details"])}' if p.get("Details") else "")
     marks = "".join(f"<mark>{esc(h.strip())}</mark>" for h in p.get("Highlight", "").split(",") if h.strip())
     press = [f'<a href="{esc(safe_url(u))}">{esc(n)}</a>' for n, u in pairs(p.get("Coverage", "")) if safe_url(u)]
@@ -303,7 +319,8 @@ def page_home(d, s):
         for r in d["Research"])
     return (f'<div class="hero"><img src="{{root}}{picture(s.get("Front page photo", ""), 1800)}" alt="{esc(s.get("Front page photo description", ""))}">'
             f'<div><h1>{esc(s["Front page headline"])}</h1></div></div>'
-            f'<section class="band lead">{rich(s["Introduction"])}</section>'
+            f'<section class="band lead{" opened" if s.get("Opening sentence") else ""}">'
+            f'{f"""<p class="opening">{esc(s["Opening sentence"])}</p>""" if s.get("Opening sentence") else ""}{rich(s["Introduction"])}</section>'
             f'<section class="band tint"><div class="row"><h2>Latest from the lab</h2><a class="go" href="{link("news")}">All news</a></div>'
             f'<div class="cards">{"".join(card(n) for n in d["News"][:3])}</div></section>'
             f'<section class="band"><h2>What we study</h2>{areas}</section>'
@@ -403,7 +420,7 @@ def shell(s, page, title, body, root):
     out = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>{esc(full)}</title>{search}
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{esc(about)}…">
-<link rel="icon" href="{{root}}assets/mark.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500&amp;family=Lato:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<link rel="icon" href="{{root}}assets/mark.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;1,500&amp;family=Lato:ital,wght@0,400;0,700;1,400&amp;display=swap">
 <link rel="stylesheet" href="{{root}}assets/style.css"></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <nav class="site"><a class="brand" href="{link("")}"><i></i><b>{esc(s["Lab name"])}</b></a><button type="button" id="menu" aria-expanded="false" aria-controls="links">Menu</button><div id="links">{nav}</div></nav>
@@ -452,6 +469,9 @@ def main():
     if "--backup" in sys.argv:
         back_up(d)
     s = {r["Setting"]: r.get("Value", "") for r in d["Settings"]}
+    # Used until the sheet has its own "Opening sentence" row. A row with an empty Value hides it.
+    s.setdefault("Opening sentence", "We study how mammals evolve, how they spread across the world, "
+                                     "and why some survive while others vanish.")
     needed = ("Lab name", "Institution", "Address", "Email", "Phone", "Introduction", "Front page headline")
     missing = [k for k in needed if not s.get(k)]
     if missing:

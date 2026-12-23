@@ -403,7 +403,7 @@ def shell(s, page, title, body, root):
     out = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>{esc(full)}</title>{search}
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{esc(about)}…">
-<link rel="icon" href="{{root}}assets/mark.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap">
+<link rel="icon" href="{{root}}assets/mark.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500&amp;family=Lato:ital,wght@0,400;0,700;1,400&amp;display=swap">
 <link rel="stylesheet" href="{{root}}assets/style.css"></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <nav class="site"><a class="brand" href="{link("")}"><i></i><b>{esc(s["Lab name"])}</b></a><button type="button" id="menu" aria-expanded="false" aria-controls="links">Menu</button><div id="links">{nav}</div></nav>

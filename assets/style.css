@@ -36,10 +36,10 @@ time{color:var(--soft);font-size:16px}
 .plate{background:#fff;padding:12px;border-radius:6px;border:1px solid var(--line)}.plate img{width:100%;max-height:420px;object-fit:contain}
 
 .top{background:var(--band);padding-block:clamp(36px,5vw,72px)}.top h1{font-size:clamp(39px,5.39vw,61px);color:var(--main)}.top p{margin:14px 0 0}
-.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:40px 32px;margin-top:26px}
-.person>img,.noface{width:168px;height:168px;object-fit:cover;border-radius:50%;margin-bottom:16px;background:var(--tint);display:block}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:44px 28px;margin-top:26px}
+.person>img,.noface{width:100%;max-width:300px;height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;margin-bottom:16px;background:var(--tint);display:block}
 .role{color:var(--soft);line-height:1.4;margin:6px 0}.links{display:flex;flex-wrap:wrap;gap:0 16px;font-size:17.5px;margin:0}.links a{padding:4px 0;overflow-wrap:anywhere}
-.person.pi{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:clamp(24px,5vw,64px);align-items:center}.pi>img{width:clamp(180px,24vw,300px);height:auto;aspect-ratio:1}.pi h3{font-size:34px}.pi .bio{margin-top:16px}
+.person.pi{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center}.pi>div{grid-column:2/-1;padding-left:12px}.pi h3{font-size:34px}.pi .bio{margin-top:16px}
 summary{cursor:pointer;font-weight:500;color:var(--accent);padding:8px 0;min-height:44px}details p{font-size:17.5px}
 .alumni{list-style:none;padding:0;margin:20px 0 0}
 .project{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px clamp(28px,5vw,64px);padding:34px 0;border-top:1px solid var(--line);margin-top:0}
@@ -79,7 +79,7 @@ dialog button{position:absolute;right:8px;top:8px;width:44px;height:44px;border:
 .cards .card{display:grid;grid-template-columns:120px 1fr;gap:0 16px;align-content:start}.card img{grid-row:span 2;margin:0}.card time{align-self:end}.card h3{font-size:20px;align-self:start}
 .year{grid-template-columns:minmax(0,1fr);gap:16px}.year>h2{position:static}
 .hero{min-height:62vh}}
-@media(max-width:560px){.person.pi{grid-template-columns:minmax(0,1fr)}.bars{gap:2px;height:140px}.bars button{font-size:14px}.bars span{letter-spacing:-.04em}}
+@media(max-width:560px){.person.pi{grid-template-columns:minmax(0,1fr)}.pi>div{grid-column:auto;padding:0}.person>img{margin-bottom:8px}.bars{gap:2px;height:140px}.bars button{font-size:14px}.bars span{letter-spacing:-.04em}}
 @media(prefers-reduced-motion:no-preference){.strip{scroll-behavior:smooth}}
 @media print{nav.site,.finder,.move,.covers{display:none}}
 
@@ -88,3 +88,4 @@ dialog button{position:absolute;right:8px;top:8px;width:44px;height:44px;border:
 .lead.opened .opening{grid-column:1/-1;font:500 clamp(25px,3.04vw,36px)/1.18 var(--serif);color:var(--main);letter-spacing:-.01em;max-width:42ch;text-wrap:balance}
 @media(max-width:820px){.lead.opened{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){body,.lead.opened p{font-size:18.5px}.lead.opened .opening{font-size:25px}}
+@media(max-width:820px){.person.pi{align-items:start}}
